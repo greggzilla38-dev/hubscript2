@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocity Strike & Duke Hub Ultra</title>
+    <style>
+        :root {
+            --bg-main: #0f1015;
+            --bg-card: #16161e;
+            --bg-sidebar: #1a1b26;
+            --accent-blue: #7aa2f7;
+            --accent-pink: #ff007f;
+            --accent-green: #9ece6a;
+            --accent-purple: #bb9af3;
+            --text-main: #c0caf5;
+            --text-dark: #787c99;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Top Center Master Toggle Button */
+        .master-toggle {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
+            color: #ffffff;
+            border: none;
+            padding: 12px 35px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
+            transition: all 0.3s ease;
+        }
+        .master-toggle:hover {
+            box-shadow: 0 6px 20px rgba(122, 162, 247, 0.6);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        /* Application Frame Container */
+        .hub-container {
+            display: none;
+            position: fixed;
+            top: 80px;
+            left: 4%;
+            width: 92%;
+            height: calc(100vh - 120px);
+            background: var(--bg-card);
+            border: 1px solid #414868;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .hub-container.active {
+            display: flex;
+        }
+
+        /* Main Left Sidebar Navigation */
+        .sidebar {
+            width: 220px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid #24283b;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-top: 15px;
+        }
+
+        .sidebar-header {
+            padding: 10px 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--accent-pink);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            text-align: left;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: #20212a;
+        }
+        .tab-btn.active {
+            color: var(--accent-blue);
+            background: #24283b;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        /* Main View Window */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: var(--bg-main);
+        }
+
+        .tab-view {
+            display: none;
+        }
+        .tab-view.active {
+            display: block;
+        }
+
+        .tab-title {
+            color: var(--accent-blue);
+            margin-top: 0;
+            font-size: 22px;
+            border-bottom: 1px solid #24283b;
+            padding-bottom: 10px;
+        }
+
+        .safety-notice {
+            background: rgba(255, 158, 100, 0.1);
+            border: 1px solid #ff9e64;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #ff9e64;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Grid for Components */
+        .mods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .mod-card {
+            background: var(--bg-card);
+            border: 1px solid #414868;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mod-card h4 {
+            margin: 0 0 5px 0;
+            color: #ff9e64;
+            font-size: 14px;
+        }
+
+        .mod-card p {
+            font-size: 11px;
+            color: var(--text-dark);
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+        }
+
+        .action-btn {
+            background: var(--accent-green);
+            color: #1a1b26;
+            border: none;
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .action-btn:hover {
+            background: #a6e3a1;
+        }
+        .dl-style {
+            background: var(--accent-pink);
+            color: #ffffff;
+        }
+        .dl-style:hover {
+            background: #ff409f;
+        }
+    </style>
+    <script>
+        function toggleHub() {
+            const hub = document.getElementById('masterHub');
+            const btn = document.getElementById('toggleBtn');
+            if (hub.classList.contains('active')) {
+                hub.classList.remove('active');
+                btn.innerText = "📂 Open Script Hub Layout";
+            } else {
+                hub.classList.add('active');
+                btn.innerText = "❌ Close Script Hub Layout";
+            }
+        }
+
+        function switchView(tabId, element) {
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function copyScript(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert("📋 Template string successfully copied to your clipboard!");
+            }).catch(function(err) {
+                console.error('Action failed: ', err);
+            });
+        }
+    </script>
+</head>
+<body>
+
+    <button id="toggleBtn" class="master-toggle" onclick="toggleHub()">📂 Open Script Hub Layout</button>
+
+    <div id="masterHub" class="hub-container">
+        
+        <div class="sidebar">
+            <div class="sidebar-header">Core Access</div>
+            <button class="tab-btn active" onclick="switchView('executorsTab', this)">🛠️ Executors</button>
+            
+            <div class="sidebar-header">Advanced Menus</div>
+            <button class="tab-btn" onclick="switchView('templatesTab', this)">💻 Dev Templates</button>
+            
+            <div class="sidebar-header">Standalone Frameworks</div>
+            <button class="tab-btn" onclick="switchView('tabDuke', this)">👑 Duke Client</button>
+            <button class="tab-btn" onclick="switchView('tabVelocity', this)">⚡ Velocity Strike</button>
+            <button class="tab-btn" onclick="switchView('tabBullet', this)">🔫 Bullet Rush</button>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="executorsTab" class="tab-view active">
+                <h3 class="tab-title">Community Program Loaders</h3>
+                
+                <div class="safety-notice">
+                    ⚠️ <strong>Developer Security Tip:</strong> Always advise your script users to double-check their source links to ensure files are clean and unmodified. Community software can trigger false-positive anti-virus alerts due to code injection methods.
+                </div>
+
+                <div class="mods-grid">
+                    <div class="mod-card">
+                        <h4>Solara Executor V3</h4>
+                        <p>Lightweight community Windows tool for loading environment layouts and Luau script matrices.</p>
+                        <a href="https://www.mediafire.com/file/zl60096l57jp0j8/BootstrapperNew.exe/file" target="_blank" class="action-btn dl-style" style="text-align:center; text-decoration:none;">🔗 Get Solara</a>
+                    </div>
+
+                    <div class="mod-card">
+                        <h4>Celery Executor</h4>
+                        <p>A popular, free community executor focused on stable script runtime testing and clean level injection properties.</p>
+                        <a href="https://github.com" target="_blank" class="action-btn dl-style" style="text-align:center; text-decoration:none;">🔗 Link Placeholder</a>
+                    </div>
+
+                    <div class="mod-card">
+                        <h4>Wave Client Loader</h4>
+                        <p>Widely recognized framework engine featuring a heavy feature toolkit for running complex UI systems.</p>
+                        <a href="https://github.com" target="_blank" class="action-btn dl-style" style="text-align:center; text-decoration:none;">🔗 Link Placeholder</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="templatesTab" class="tab-view">
+                <h3 class="tab-title">💻 Creator & Developer Templates</h3>
+                <div class="mods-grid">
+                    <div class="mod-card">
+                        <h4>Visual Studio UI Structure</h4>
+                        <p>Foundational C# Form framework code containing event handlers for click behaviors.</p>
+                        <button class="action-btn" onclick="copyScript('using System;\nusing System.Windows.Forms;\n\nnamespace DevUI\n{\n    public partial class MainForm : Form\n    {\n        public MainForm()\n        {\n            InitializeComponent();\n        }\n    }\n}')">📋 Copy C# Template</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tabDuke" class="tab-view">
+                <h3 class="tab-title">Duke Client Modules</h3>
+                <div class="mods-grid">
+                    <div class="mod-card"><h4>Main Loader String</h4><p>Loads main server-side administration frameworks directly.</p><button class="action-btn" onclick="copyScript('loadstring(game:HttpGet(\'https://raw.githubusercontent.com/greggzilla38-dev/hubscript1/main/dukeclient.lua\'))()')">Copy</button></div>
+                </div>
+            </div>
+
+            <div id="tabVelocity" class="tab-view">
+                <h3 class="tab-title">Velocity Strike Frameworks</h3>
+                <div class="mods-grid">
+                    <div class="mod-card"><h4>Core Suite Loader</h4><p>Loads main testing matrices directly into environment systems.</p><button class="action-btn" onclick="copyScript('loadstring(game:HttpGet(\'https://raw.githubusercontent.com/greggzilla38-dev/hubscript1/main/velocitystrike.lua\'))()')">Copy</button></div>
+                </div>
+            </div>
+
+            <div id="tabBullet" class="tab-view">
+                <h3 class="tab-title">Bullet Rush Components</h3>
+                <div class="mods-grid">
+                    <div class="mod-card"><h4>Combat UI Framework</h4><p>Deploys custom simulation telemetry HUD counters into systems.</p><button class="action-btn" onclick="copyScript('print(\'Bullet Rush HUD loaded\')')">Copy</button></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
